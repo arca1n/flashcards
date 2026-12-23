@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marine Ecology, Food Webs &amp; Nutrient Cycles | Water Quality Flashcards</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#263449; --text:#e2e8f0; --muted:#94a3b8;
+    --accent:#38bdf8; --accent2:#818cf8; --good:#34d399; --bad:#f87171; --amber:#fbbf24;
+    --border:#334155; --on-accent:#082f49; --def:#dbeafe; --shadow:rgba(0,0,0,.35);
+    --back1:#1a2f45; --back2:#16283c; --footer:#94a3b8;
+  }
+  [data-theme="light"]{
+    --bg:#f1f5f9; --panel:#ffffff; --panel2:#f8fafc; --text:#0f172a; --muted:#64748b;
+    --accent:#0284c7; --accent2:#6366f1; --good:#059669; --bad:#dc2626; --amber:#d97706;
+    --border:#cbd5e1; --on-accent:#ffffff; --def:#1e3a5f; --shadow:rgba(15,23,42,.12);
+    --back1:#e0f2fe; --back2:#dbeafe; --footer:#64748b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 16px 48px;
+       transition:background .3s,color .3s}
+  header{max-width:820px;width:100%;text-align:center;margin-bottom:18px}
+  h1{font-size:clamp(20px,4vw,30px);font-weight:800;letter-spacing:-.02em}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);font-size:14px;margin-top:6px}
+  /* mode tabs */
+  .tabs{display:flex;gap:8px;margin:18px 0 6px;flex-wrap:wrap;justify-content:center}
+  .tab{background:var(--panel);border:1px solid var(--border);color:var(--muted);padding:9px 18px;border-radius:999px;
+       cursor:pointer;font-size:14px;font-weight:600;transition:.15s}
+  .tab.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .tab:hover:not(.active){color:var(--text);border-color:var(--accent)}
+  .btn.primary:hover{color:var(--on-accent);filter:brightness(1.12)}
+  /* filter chips */
+  .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:820px;margin:8px 0 4px}
+  .chip{font-size:12px;background:transparent;border:1px solid var(--border);color:var(--muted);
+        padding:4px 12px;border-radius:999px;cursor:pointer;transition:.15s}
+  .chip.active{background:var(--accent2);border-color:var(--accent2);color:var(--on-accent)}
+  .count{color:var(--muted);font-size:13px;margin:10px 0}
+  /* flashcard */
+  .card-stage{width:100%;max-width:720px;perspective:1400px;margin-top:8px}
+  .card{position:relative;width:100%;min-height:340px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+  .card.flipped{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+        background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--border);border-radius:20px;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 30px;text-align:center;
+        box-shadow:0 12px 40px var(--shadow)}
+  .face.back{transform:rotateY(180deg);background:linear-gradient(145deg,var(--back1),var(--back2))}
+  .tag{position:absolute;top:16px;left:20px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+       color:var(--accent);background:rgba(56,189,248,.12);padding:4px 10px;border-radius:999px;font-weight:700}
+  .hint{position:absolute;bottom:14px;font-size:12px;color:var(--muted)}
+  .term{font-size:clamp(22px,4.5vw,32px);font-weight:800;line-height:1.25}
+  .def{font-size:clamp(16px,2.6vw,20px);line-height:1.55;color:var(--def)}
+  /* controls */
+  .controls{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;justify-content:center;align-items:center}
+  .btn{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:10px 20px;border-radius:12px;
+       cursor:pointer;font-size:14px;font-weight:600;transition:.15s}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .btn.know{background:rgba(52,211,153,.15);border-color:var(--good);color:var(--good)}
+  .btn.learn{background:rgba(248,113,113,.12);border-color:var(--bad);color:var(--bad)}
+  .progress{width:100%;max-width:720px;height:8px;background:var(--panel);border-radius:99px;margin-top:20px;overflow:hidden}
+  .progress>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width .3s}
+  .stats{display:flex;gap:18px;margin-top:12px;font-size:13px;color:var(--muted);flex-wrap:wrap;justify-content:center}
+  .stats b{color:var(--text)}
+  .stats .g{color:var(--good)} .stats .r{color:var(--bad)}
+  /* quiz */
+  .quiz{width:100%;max-width:720px;display:none}
+  .q-card{background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--border);border-radius:20px;padding:30px;box-shadow:0 12px 40px var(--shadow)}
+  .q-label{font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:10px}
+  .q-text{font-size:clamp(18px,3vw,22px);font-weight:700;line-height:1.4;margin-bottom:20px}
+  .opt{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--border);color:var(--text);
+       padding:14px 16px;border-radius:12px;margin-bottom:10px;cursor:pointer;font-size:15px;line-height:1.45;transition:.15s}
+  .opt:hover{border-color:var(--accent)}
+  .opt.correct{border-color:var(--good);background:rgba(52,211,153,.12);color:var(--good)}
+  .opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.12);color:var(--bad)}
+  .opt:disabled{cursor:default}
+  .q-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+  .score{font-size:14px;color:var(--muted)}
+  .score b{color:var(--accent)}
+  /* results */
+  .done{display:none;text-align:center;padding:40px 20px}
+  .done h2{font-size:28px;margin-bottom:10px}
+  .done p{color:var(--muted);margin-bottom:20px}
+  kbd{background:var(--border);color:var(--text);border-radius:6px;padding:2px 7px;font-size:12px;font-family:inherit}
+  .kbd-help{margin-top:16px;font-size:12px;color:var(--muted)}
+  .theme-toggle{position:fixed;top:16px;right:16px;z-index:10;background:var(--panel);border:1px solid var(--border);
+       color:var(--text);width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:18px;line-height:1;
+       box-shadow:0 4px 14px var(--shadow);transition:.2s}
+  .theme-toggle:hover{border-color:var(--accent);transform:scale(1.08)}
+  footer{margin-top:34px;color:var(--footer);font-size:12px;text-align:center;line-height:1.6}
+
+  /* Topic decks allow the card to grow with longer answers. */
+  #cardsMode{width:100%;max-width:720px}
+  .card{display:grid;min-height:340px}
+  .face{position:relative;inset:auto;grid-area:1/1;min-width:0;min-height:340px;padding:18px 24px;gap:14px}
+  .tag,.hint{position:static;flex-shrink:0;text-align:center}
+  .tag{align-self:flex-start;max-width:100%;overflow-wrap:anywhere}
+  .term,.def{margin:auto 0;overflow-wrap:anywhere}
+  .home{display:inline-block;color:var(--accent);font-size:14px;margin-bottom:12px}
+  footer a{color:var(--accent)}
+  header{padding:0 36px}
+  .kbd-help{text-align:center}
+  .card:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+  @media(max-width:480px){.face{padding:16px;min-height:360px}.controls{gap:8px}.btn{padding:10px 12px}.q-card{padding:18px}}
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Toggle dark / light mode">☀️</button>
+
+<header>
+  <a class="home" href="index.html">← All decks</a>
+  <h1>Marine Ecology, Food Webs &amp; Nutrient Cycles <span>Flashcards</span></h1>
+  <div class="sub">Science Olympiad · 2027 Division B · 87 cards</div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" id="tabCards" onclick="setMode('cards')">🃏 Flashcards</button>
+  <button class="tab" id="tabQuiz" onclick="setMode('quiz')">✅ Quiz Me</button>
+</div>
+
+<div class="chips" id="chips"></div>
+<div class="count" id="count"></div>
+
+<!-- FLASHCARD MODE -->
+<div id="cardsMode">
+  <div class="card-stage">
+    <div class="card" id="card" role="button" tabindex="0" aria-label="Flip flashcard" onclick="flip()">
+      <div class="face front">
+        <div class="tag" id="tagF"></div>
+        <div class="term" id="term"></div>
+        <div class="hint">click or press <kbd>space</kbd> to flip</div>
+      </div>
+      <div class="face back">
+        <div class="tag" id="tagB"></div>
+        <div class="def" id="def"></div>
+        <div class="hint">click to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress"><div id="bar"></div></div>
+  <div class="stats">
+    <span>Card <b id="pos">1</b> of <b id="total">0</b></span>
+    <span class="g">✔ Know: <b id="knowCount">0</b></span>
+    <span class="r">✖ Still learning: <b id="learnCount">0</b></span>
+  </div>
+
+  <div class="controls">
+    <button class="btn" onclick="prev()">← Prev</button>
+    <button class="btn know" onclick="mark(true)">✔ Know</button>
+    <button class="btn learn" onclick="mark(false)">✖ Still learning</button>
+    <button class="btn" onclick="next()">Next →</button>
+    <button class="btn" onclick="shuffle()">🔀 Shuffle</button>
+    <button class="btn" onclick="resetDeck()">↺ Reset</button>
+  </div>
+  <div class="kbd-help">Keyboard: <kbd>←</kbd> prev · <kbd>→</kbd> next · <kbd>space</kbd> flip · <kbd>1</kbd> know · <kbd>2</kbd> still learning</div>
+</div>
+
+<!-- QUIZ MODE -->
+<div class="quiz" id="quizMode">
+  <div class="q-card" id="qCard">
+    <div class="q-label" id="qLabel"></div>
+    <div class="q-text" id="qText"></div>
+    <div id="opts"></div>
+    <div class="q-foot">
+      <div class="score">Score: <b id="qScore">0</b>/<span id="qDone">0</span></div>
+      <button class="btn primary" id="qNext" onclick="nextQuestion()" disabled>Next →</button>
+    </div>
+  </div>
+  <div class="done" id="quizDone">
+    <h2>🎉 Quiz complete!</h2>
+    <p id="finalScore"></p>
+    <button class="btn primary" onclick="startQuiz()">Restart quiz</button>
+  </div>
+</div>
+
+<footer>
+  Original study cards aligned to the 2027 Division B Water Quality scope.<br>
+  Sources: <a href="https://www.scio.ly/guides/water-quality">Scio.ly Water Quality study guide</a> ·
+  <a href="https://www.soinc.org/water-quality-b">Science Olympiad Water Quality B</a> ·
+  <a href="https://www.soinc.org/events/rules-corrections">November 6, 2026 rules correction</a><br>
+  The official competition rules take precedence.
+</footer>
+
+<script>
+const CARDS = [
+  {
+    "s": "Ecology fundamentals",
+    "t": "Population",
+    "d": "Individuals of one species sharing an area at a particular time."
+  },
+  {
+    "s": "Ecology fundamentals",
+    "t": "Community vs. ecosystem",
+    "d": "A community includes every interacting population; an ecosystem also includes nonliving surroundings such as water, nutrients, light and sediment."
+  },
+  {
+    "s": "Ecology fundamentals",
+    "t": "Habitat vs. niche",
+    "d": "Habitat is the place an organism occupies; niche describes how it obtains resources, interacts and tolerates environmental conditions."
+  },
+  {
+    "s": "Ecology fundamentals",
+    "t": "Fundamental vs. realized niche",
+    "d": "The fundamental niche is the potential range of conditions and resources; the realized niche is the portion actually occupied under competition, predation and other interactions."
+  },
+  {
+    "s": "Ecology fundamentals",
+    "t": "Biotic and abiotic factors",
+    "d": "Biotic: living influences such as grazers and pathogens. Abiotic: physical or chemical influences such as salinity, temperature, oxygen and light."
+  },
+  {
+    "s": "Ecology fundamentals",
+    "t": "Liebig's law of the minimum",
+    "d": "Growth is constrained by the essential resource that is scarcest relative to demand. Adding a different plentiful nutrient may do nothing."
+  },
+  {
+    "s": "Ecology fundamentals",
+    "t": "Tolerance curve",
+    "d": "An organism performs best near an optimum; conditions farther away cause stress, and extreme values prevent survival."
+  },
+  {
+    "s": "Ecology fundamentals",
+    "t": "Keystone species",
+    "d": "A species with an unusually large ecological effect relative to its abundance. Sea otters suppress sea urchins, helping kelp forests survive."
+  },
+  {
+    "s": "Ecology fundamentals",
+    "t": "Foundation species and ecosystem engineers",
+    "d": "Foundation species create habitat, such as kelp and reef corals. Engineers alter physical conditions, such as burrowing crabs mixing sediment."
+  },
+  {
+    "s": "Ecology fundamentals",
+    "t": "Indicator species",
+    "d": "An organism whose abundance, health or absence helps reveal environmental conditions; seagrass decline can indicate reduced light."
+  },
+  {
+    "s": "Ecology fundamentals",
+    "t": "Generalist vs. specialist",
+    "d": "Generalists use many resources; specialists depend on a narrow set. A coral-eating fish may decline if its preferred coral dies."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Pelagic vs. benthic",
+    "d": "Pelagic refers to the water column; benthic refers to the bottom and its sediments."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Neritic vs. oceanic zone",
+    "d": "Neritic waters lie above the continental shelf; oceanic waters lie beyond the shelf."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Intertidal zone",
+    "d": "Shoreline between high and low tide; organisms tolerate alternating immersion, exposure, temperature and salinity stress."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Photic vs. aphotic zone",
+    "d": "The photic zone receives enough light for substantial photosynthesis; below it, insufficient light restricts photosynthetic production."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Epipelagic, mesopelagic, bathypelagic",
+    "d": "Approximate depth bands: surface to 200 m; 200–1,000 m (twilight); 1,000–4,000 m (dark). Boundaries vary with light and region."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Thermocline, halocline and pycnocline",
+    "d": "Layers where temperature, salinity and density respectively change rapidly with depth. Strong density stratification restricts vertical mixing."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Continental shelf, slope and abyssal plain",
+    "d": "The shallow continental margin leads to a steeper slope and eventually deep, relatively flat ocean floor."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Coriolis effect",
+    "d": "Earth's rotation deflects motion rightward in the Northern Hemisphere and leftward in the Southern Hemisphere."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Ocean gyres",
+    "d": "Large wind-driven circulation systems. Subtropical gyre interiors tend to accumulate floating debris and have relatively low surface nutrient levels."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Upwelling and productivity",
+    "d": "Wind-driven movement of surface water away from an area allows cold, nutrient-rich deeper water to rise, often increasing phytoplankton and fish production."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Downwelling",
+    "d": "Surface water sinks, transporting oxygen toward depth and generally decreasing nutrient delivery to surface waters."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "El Niño and eastern Pacific productivity",
+    "d": "Weakened trade winds and altered circulation typically reduce nutrient-rich coastal upwelling near Peru, lowering primary productivity and affecting fisheries."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Spring vs. neap tides",
+    "d": "Spring tides have larger tidal ranges when Sun, Earth and Moon align; neap tides have smaller ranges when their gravitational effects partially oppose each other."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Pressure with depth",
+    "d": "Water pressure increases by roughly one atmosphere for every 10 m of seawater, in addition to atmospheric pressure at the surface."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Plankton, nekton, benthos",
+    "d": "Plankton drift with currents; nekton swim against currents; benthos live on or in the bottom."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Phytoplankton vs. zooplankton",
+    "d": "Phytoplankton produce organic matter using light; zooplankton feed on other organisms or organic particles."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Diatoms",
+    "d": "Photosynthetic plankton with silica cell walls. They often flourish when light and nutrients, including dissolved silica, are plentiful."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Dinoflagellates",
+    "d": "Mostly single-celled protists with flagella; some photosynthesize, some feed, and some produce toxins or live in symbiosis with corals."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Cyanobacteria",
+    "d": "Photosynthetic bacteria; some marine types also convert nitrogen gas into biologically usable nitrogen."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Holoplankton vs. meroplankton",
+    "d": "Holoplankton remain plankton throughout their lives; meroplankton drift only during a life stage, such as crab larvae."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Kelp forest",
+    "d": "Large brown algae form three-dimensional habitat in cool, nutrient-rich coastal water. Grazing and storms can alter forest density."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Sargassum and the Sargasso Sea",
+    "d": "Floating brown algae provide shelter and feeding habitat in the North Atlantic gyre; excessive coastal accumulations can cause oxygen depletion as algae decay."
+  },
+  {
+    "s": "Ocean habitats and circulation",
+    "t": "Hydrothermal vent food webs",
+    "d": "Microbes use chemical energy from reduced compounds such as hydrogen sulfide to make organic matter, supporting animals without sunlight."
+  },
+  {
+    "s": "Food webs and energy",
+    "t": "Autotroph vs. heterotroph",
+    "d": "Autotrophs make organic compounds from inorganic carbon using light or chemical energy; heterotrophs obtain organic carbon from other organisms."
+  },
+  {
+    "s": "Food webs and energy",
+    "t": "Photosynthesis equation",
+    "d": "6 CO₂ + 6 H₂O + light → C₆H₁₂O₆ + 6 O₂. Photosynthetic organisms store energy in organic molecules."
+  },
+  {
+    "s": "Food webs and energy",
+    "t": "Aerobic respiration equation",
+    "d": "C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O + usable energy and heat."
+  },
+  {
+    "s": "Food webs and energy",
+    "t": "Trophic levels",
+    "d": "Primary producers form level 1; herbivores usually level 2; predators of herbivores level 3; predators higher in the chain occupy higher levels."
+  },
+  {
+    "s": "Food webs and energy",
+    "t": "Food chain vs. food web",
+    "d": "A chain traces one feeding pathway; a web includes interconnected pathways. Arrows usually run from food to consumer."
+  },
+  {
+    "s": "Food webs and energy",
+    "t": "The approximate 10% rule",
+    "d": "Only a fraction, often about 10%, of energy at one trophic level becomes biomass available at the next; the rest is used or lost as heat and waste."
+  },
+  {
+    "s": "Food webs and energy",
+    "t": "Energy calculation: producers contain 20,000 kJ. Estimate energy at level 4.",
+    "d": "20,000 × 0.1³ = 20 kJ, assuming 10% transfer at each of the three steps."
+  },
+  {
+    "s": "Food webs and energy",
+    "t": "Energy pyramid vs. biomass pyramid",
+    "d": "Energy flow decreases at each step. Standing biomass may be inverted in plankton systems because small producers reproduce and are consumed rapidly."
+  },
+  {
+    "s": "Food webs and energy",
+    "t": "Gross primary productivity (GPP)",
+    "d": "Total rate at which producers capture energy as organic matter before subtracting their own respiration."
+  },
+  {
+    "s": "Food webs and energy",
+    "t": "Net primary productivity (NPP)",
+    "d": "GPP minus producer respiration; the rate at which producer biomass becomes available for growth and consumers."
+  },
+  {
+    "s": "Food webs and energy",
+    "t": "GPP is 450 and respiration is 170 g C/m²/year. Find NPP.",
+    "d": "280 g C/m²/year. Subtract producer respiration from gross productivity."
+  },
+  {
+    "s": "Food webs and energy",
+    "t": "Grazing pathway",
+    "d": "Living producers are eaten by grazers, then predators. Example: phytoplankton → copepod → anchovy → tuna."
+  },
+  {
+    "s": "Food webs and energy",
+    "t": "Detrital pathway",
+    "d": "Dead material and waste feed decomposers and detritivores, returning nutrients to the ecosystem."
+  },
+  {
+    "s": "Food webs and energy",
+    "t": "Microbial loop",
+    "d": "Bacteria consume dissolved organic compounds; tiny protists eat the bacteria, bringing otherwise inaccessible carbon back into larger food webs."
+  },
+  {
+    "s": "Food webs and energy",
+    "t": "Top-down vs. bottom-up control",
+    "d": "Top-down control begins with predators or grazers; bottom-up control begins with resources such as light, nitrogen and phosphorus."
+  },
+  {
+    "s": "Food webs and energy",
+    "t": "Trophic cascade in kelp forests",
+    "d": "Fewer sea otters can mean more sea urchins, greater grazing and less kelp habitat."
+  },
+  {
+    "s": "Food webs and energy",
+    "t": "Why productive coastal waters can have low oxygen",
+    "d": "High production creates organic matter that may sink and decay. Microbial respiration can use oxygen faster than mixing supplies it."
+  },
+  {
+    "s": "Water cycle",
+    "t": "Evaporation and transpiration",
+    "d": "Evaporation moves liquid water into vapor; transpiration releases vapor from plants. Together they are evapotranspiration."
+  },
+  {
+    "s": "Water cycle",
+    "t": "Condensation and precipitation",
+    "d": "Cooling vapor forms droplets or ice; precipitation returns water to Earth's surface as rain, snow or other forms."
+  },
+  {
+    "s": "Water cycle",
+    "t": "Runoff, infiltration and percolation",
+    "d": "Runoff flows over land; infiltration enters soil; percolation moves water deeper through soil and rock."
+  },
+  {
+    "s": "Water cycle",
+    "t": "Groundwater and aquifers",
+    "d": "Groundwater fills pores and fractures below the water table; an aquifer stores and transmits enough water to supply wells or springs."
+  },
+  {
+    "s": "Water cycle",
+    "t": "Residence time",
+    "d": "Average time a substance stays in a reservoir; approximate value = amount stored ÷ rate leaving at steady state."
+  },
+  {
+    "s": "Water cycle",
+    "t": "Why the water cycle changes estuary salinity",
+    "d": "River discharge dilutes seawater after rain; evaporation and drought tend to concentrate salts or allow seawater to penetrate upstream."
+  },
+  {
+    "s": "Nutrient cycles",
+    "t": "Nitrogen fixation",
+    "d": "Certain bacteria and archaea convert N₂ into ammonia or related usable nitrogen compounds. This introduces previously unavailable nitrogen to food webs."
+  },
+  {
+    "s": "Nutrient cycles",
+    "t": "Ammonification (mineralization)",
+    "d": "Microbes break organic nitrogen in waste and dead organisms into ammonia/ammonium."
+  },
+  {
+    "s": "Nutrient cycles",
+    "t": "Nitrification",
+    "d": "Under oxygenated conditions microbes oxidize ammonium to nitrite, then nitrate; this process consumes oxygen."
+  },
+  {
+    "s": "Nutrient cycles",
+    "t": "Denitrification",
+    "d": "Under low-oxygen conditions microbes use nitrate and reduce it to gaseous nitrogen products, returning nitrogen to the atmosphere."
+  },
+  {
+    "s": "Nutrient cycles",
+    "t": "Assimilation of nitrogen",
+    "d": "Producers take up ammonium or nitrate and incorporate nitrogen into proteins and nucleic acids; consumers acquire it through feeding."
+  },
+  {
+    "s": "Nutrient cycles",
+    "t": "Anammox",
+    "d": "Anaerobic microbes combine ammonium and nitrite to produce nitrogen gas, another way nitrogen is removed from aquatic systems."
+  },
+  {
+    "s": "Nutrient cycles",
+    "t": "Phosphorus cycle",
+    "d": "Weathering releases phosphate; organisms absorb it, consumers obtain it by feeding, decomposition releases it, and burial stores it in sediment. No major atmospheric gas stage."
+  },
+  {
+    "s": "Nutrient cycles",
+    "t": "Internal phosphorus loading",
+    "d": "Low oxygen at sediments can release previously bound phosphate, feeding blooms even after external nutrient inputs fall."
+  },
+  {
+    "s": "Nutrient cycles",
+    "t": "Carbon cycle in the ocean",
+    "d": "CO₂ exchanges with the atmosphere, dissolves into inorganic carbon forms, enters biomass via photosynthesis, and returns through respiration, decomposition and sediment processes."
+  },
+  {
+    "s": "Nutrient cycles",
+    "t": "Biological carbon pump",
+    "d": "Some organic carbon produced near the surface sinks in particles or fecal pellets; part is respired at depth and part is buried, moving carbon away from the atmosphere."
+  },
+  {
+    "s": "Nutrient cycles",
+    "t": "Calcium carbonate and carbon storage",
+    "d": "Shells and coral skeletons contain CaCO₃. Burial stores carbonate in sediments; dissolution returns inorganic carbon to seawater."
+  },
+  {
+    "s": "Nutrient cycles",
+    "t": "Oxygen cycle",
+    "d": "Photosynthesis and air-water exchange add oxygen; respiration, microbial decay and oxidation consume it. Mixing redistributes it."
+  },
+  {
+    "s": "Nutrient cycles",
+    "t": "Silica limitation",
+    "d": "Diatoms require dissolved silicon to form silica walls, so a shortage can shift phytoplankton toward other groups."
+  },
+  {
+    "s": "Nutrient cycles",
+    "t": "Iron as a micronutrient",
+    "d": "Iron is necessary for photosynthesis and nitrogen metabolism; some open-ocean waters remain low in chlorophyll despite available nitrate because iron is scarce."
+  },
+  {
+    "s": "Nutrient cycles",
+    "t": "Sulfur cycling in sediments",
+    "d": "In oxygen-poor sediments microbes may reduce sulfate to sulfide. Sulfur-oxidizing bacteria can use sulfide as an energy source."
+  },
+  {
+    "s": "Nutrient cycles",
+    "t": "Redfield ratio",
+    "d": "Average marine plankton elemental ratio of C:N:P ≈ 106:16:1 by atoms. It is a useful reference, not a fixed requirement for every species."
+  },
+  {
+    "s": "Nutrient cycles",
+    "t": "Nitrogen vs. phosphorus limitation",
+    "d": "Nitrogen often limits coastal marine production; phosphorus commonly limits freshwater production. Either or both can limit particular waters."
+  },
+  {
+    "s": "Eutrophication and population interactions",
+    "t": "Eutrophication to dead zone",
+    "d": "Excess nutrients → rapid algal growth → dead algae sink → microbial decay raises oxygen demand → oxygen falls, especially where stratification limits mixing."
+  },
+  {
+    "s": "Eutrophication and population interactions",
+    "t": "Oligotrophic, mesotrophic and eutrophic",
+    "d": "Low, intermediate and high nutrient/productivity conditions respectively. Hypereutrophic describes extreme enrichment."
+  },
+  {
+    "s": "Eutrophication and population interactions",
+    "t": "Hypoxia vs. anoxia",
+    "d": "Hypoxia is very low oxygen (often below 2 mg/L in coastal studies); anoxia is essentially no oxygen."
+  },
+  {
+    "s": "Eutrophication and population interactions",
+    "t": "Why the Gulf of Mexico has seasonal hypoxia",
+    "d": "River-derived nutrients support blooms; settling organic matter decomposes beneath a stratified water column, using bottom-water oxygen."
+  },
+  {
+    "s": "Eutrophication and population interactions",
+    "t": "Exponential growth",
+    "d": "With abundant resources and constant per-capita growth, populations increase in a J-shaped pattern."
+  },
+  {
+    "s": "Eutrophication and population interactions",
+    "t": "Logistic growth and carrying capacity",
+    "d": "Growth slows as density approaches the environment's sustainable population size K, yielding an idealized S-shaped curve."
+  },
+  {
+    "s": "Eutrophication and population interactions",
+    "t": "Population change",
+    "d": "Births + immigration − deaths − emigration over a period gives net population change."
+  },
+  {
+    "s": "Eutrophication and population interactions",
+    "t": "Density-dependent vs. density-independent limits",
+    "d": "Competition, disease and crowding typically strengthen with population density; storms or severe temperature events may affect populations regardless of density."
+  },
+  {
+    "s": "Eutrophication and population interactions",
+    "t": "Mark-recapture estimate",
+    "d": "N ≈ M × C ÷ R, where M is initially marked, C is caught later, and R is marked individuals recaptured. Assumes mixing, retained marks and little demographic change."
+  },
+  {
+    "s": "Eutrophication and population interactions",
+    "t": "Mutualism, commensalism, parasitism",
+    "d": "Mutualism benefits both; commensalism benefits one without a substantial effect on the other; parasitism benefits one while harming its host."
+  },
+  {
+    "s": "Eutrophication and population interactions",
+    "t": "Competition and resource partitioning",
+    "d": "Organisms using the same limited resource compete; dividing food, time or space can reduce overlap and support coexistence."
+  },
+  {
+    "s": "Eutrophication and population interactions",
+    "t": "Predation, camouflage and mimicry",
+    "d": "Predators consume prey; camouflage hides an organism, while mimicry resembles another organism or signal to gain an advantage."
+  },
+  {
+    "s": "Eutrophication and population interactions",
+    "t": "Species richness vs. evenness",
+    "d": "Richness counts species; evenness describes how similarly abundant they are. Both influence community diversity."
+  }
+];
+
+// ---------- state ----------
+let deck=[], idx=0, flipped=false, order=[];
+let marks={}; // globalIndex -> true(know) | false(learning)
+let mode='cards', filter='All';
+
+const sections=['All',...new Set(CARDS.map(c=>c.s))];
+const chipsEl=document.getElementById('chips');
+sections.forEach(s=>{
+  const b=document.createElement('button');
+  b.className='chip'+(s==='All'?' active':''); b.textContent=s;
+  b.onclick=()=>{filter=s;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.textContent===s));buildDeck();if(mode==='quiz')startQuiz();};
+  chipsEl.appendChild(b);
+});
+
+function buildDeck(){
+  order=CARDS.map((c,i)=>i).filter(i=>filter==='All'||CARDS[i].s===filter);
+  idx=0; flipped=false; render();
+}
+function render(){
+  const c=CARDS[order[idx]];
+  document.getElementById('term').textContent=c.t;
+  document.getElementById('def').textContent=c.d;
+  document.getElementById('tagF').textContent=c.s;
+  document.getElementById('tagB').textContent=c.s;
+  document.getElementById('card').classList.toggle('flipped',flipped);
+  document.querySelector('.front').setAttribute('aria-hidden',String(flipped));
+  document.querySelector('.back').setAttribute('aria-hidden',String(!flipped));
+  document.getElementById('pos').textContent=idx+1;
+  document.getElementById('total').textContent=order.length;
+  document.getElementById('bar').style.width=((idx+1)/order.length*100)+'%';
+  document.getElementById('count').textContent=filter==='All'?'All topics · '+order.length+' cards':filter+' · '+order.length+' cards';
+  let k=0,l=0;Object.values(marks).forEach(v=>v?k++:l++);
+  document.getElementById('knowCount').textContent=k;
+  document.getElementById('learnCount').textContent=l;
+}
+function flip(){flipped=!flipped;render();}
+function next(){idx=(idx+1)%order.length;flipped=false;render();}
+function prev(){idx=(idx-1+order.length)%order.length;flipped=false;render();}
+function shuffle(){for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}idx=0;flipped=false;render();}
+function mark(knew){marks[order[idx]]=knew;next();}
+function resetDeck(){marks={};buildDeck();}
+
+// ---------- quiz ----------
+let qOrder=[],qIdx=0,qScore=0,qAnswered=false;
+function sample(a,n){const c=[...a];for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];}return c.slice(0,n);}
+function startQuiz(){
+  qOrder=sample(CARDS.map((c,i)=>i).filter(i=>filter==='All'||CARDS[i].s===filter),10);
+  qIdx=0;qScore=0;
+  document.getElementById('quizDone').style.display='none';
+  document.getElementById('qCard').style.display='block';
+  document.getElementById('qScore').textContent=0;
+  document.getElementById('qDone').textContent=0;
+  renderQ();
+}
+function renderQ(){
+  qAnswered=false;
+  const ci=qOrder[qIdx], c=CARDS[ci];
+  const askTerm=false;
+  document.getElementById('qLabel').textContent=`Question ${qIdx+1} of ${qOrder.length} · ${c.s} · ${askTerm?'pick the term':'pick the answer'}`;
+  document.getElementById('qText').textContent=askTerm?c.d:c.t;
+  const pool=CARDS.map((x,i)=>i).filter(i=>i!==ci);
+  const same=pool.filter(i=>CARDS[i].s===c.s);
+  const distract=sample(same,3);
+  distract.push(...sample(pool.filter(i=>!distract.includes(i)),3-distract.length));
+  const choices=sample([ci,...distract],4);
+  const opts=document.getElementById('opts');opts.innerHTML='';
+  choices.forEach(i=>{
+    const b=document.createElement('button');b.className='opt';
+    b.textContent=askTerm?CARDS[i].t:CARDS[i].d;
+    b.onclick=()=>{
+      if(qAnswered)return;qAnswered=true;
+      const ok=i===ci;
+      if(ok){qScore++;document.getElementById('qScore').textContent=qScore;}
+      document.getElementById('qDone').textContent=qIdx+1;
+      [...opts.children].forEach((el,j)=>{
+        el.disabled=true;
+        const gi=choices[j];
+        if(gi===ci)el.classList.add('correct');
+        else if(el===b)el.classList.add('wrong');
+      });
+      document.getElementById('qNext').disabled=false;
+      document.getElementById('qNext').textContent=qIdx===qOrder.length-1?'See results →':'Next →';
+    };
+    opts.appendChild(b);
+  });
+  document.getElementById('qNext').disabled=true;
+}
+function nextQuestion(){
+  if(qIdx<qOrder.length-1){qIdx++;renderQ();}
+  else{
+    document.getElementById('qCard').style.display='none';
+    const d=document.getElementById('quizDone');d.style.display='block';
+    const pct=Math.round(qScore/qOrder.length*100);
+    document.getElementById('finalScore').textContent=`You scored ${qScore} / ${qOrder.length} (${pct}%) — `+(pct>=90?'outstanding! 🌟':pct>=70?'solid work! 💪':pct>=50?'keep reviewing the deck 📖':'hit the flashcards again 🌊');
+  }
+}
+
+// ---------- mode ----------
+function setMode(m){
+  mode=m;
+  document.getElementById('tabCards').classList.toggle('active',m==='cards');
+  document.getElementById('tabQuiz').classList.toggle('active',m==='quiz');
+  document.getElementById('cardsMode').style.display=m==='cards'?'block':'none';
+  document.getElementById('quizMode').style.display=m==='quiz'?'block':'none';
+  if(m==='quiz')startQuiz();
+}
+
+// ---------- keyboard ----------
+document.addEventListener('keydown',e=>{
+  if(mode!=='cards'||(e.target.closest('button,a,input,select,textarea')))return;
+  if(e.key==='Enter'&&e.target.id==='card'){flip();return;}
+  if(e.key===' '){e.preventDefault();flip();}
+  else if(e.key==='ArrowRight')next();
+  else if(e.key==='ArrowLeft')prev();
+  else if(e.key==='1')mark(true);
+  else if(e.key==='2')mark(false);
+});
+
+// ---------- theme ----------
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  document.getElementById('themeBtn').textContent=(t==='light')?'🌙':'☀️';
+  try{localStorage.setItem('mb-theme',t);}catch(e){}
+}
+function toggleTheme(){
+  applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light');
+}
+(function(){
+  let t='dark';
+  try{
+    const saved=localStorage.getItem('mb-theme');
+    if(saved)t=saved;
+    else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)t='light';
+  }catch(e){}
+  applyTheme(t);
+})();
+
+buildDeck();
+</script>
+</body>
+</html>
