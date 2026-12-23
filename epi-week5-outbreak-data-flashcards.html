@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Epidemiology Week 5 — Outbreak Data Interpretation | Flashcards</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#263449; --text:#e2e8f0; --muted:#94a3b8;
+    --accent:#38bdf8; --accent2:#818cf8; --good:#34d399; --bad:#f87171; --amber:#fbbf24;
+    --border:#334155; --on-accent:#082f49; --def:#dbeafe; --shadow:rgba(0,0,0,.35);
+    --back1:#1a2f45; --back2:#16283c; --footer:#94a3b8;
+  }
+  [data-theme="light"]{
+    --bg:#f1f5f9; --panel:#ffffff; --panel2:#f8fafc; --text:#0f172a; --muted:#64748b;
+    --accent:#0284c7; --accent2:#6366f1; --good:#059669; --bad:#dc2626; --amber:#d97706;
+    --border:#cbd5e1; --on-accent:#ffffff; --def:#1e3a5f; --shadow:rgba(15,23,42,.12);
+    --back1:#e0f2fe; --back2:#dbeafe; --footer:#64748b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 16px 48px;
+       transition:background .3s,color .3s}
+  header{max-width:820px;width:100%;text-align:center;margin-bottom:18px}
+  h1{font-size:clamp(20px,4vw,30px);font-weight:800;letter-spacing:-.02em}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);font-size:14px;margin-top:6px}
+  /* mode tabs */
+  .tabs{display:flex;gap:8px;margin:18px 0 6px;flex-wrap:wrap;justify-content:center}
+  .tab{background:var(--panel);border:1px solid var(--border);color:var(--muted);padding:9px 18px;border-radius:999px;
+       cursor:pointer;font-size:14px;font-weight:600;transition:.15s}
+  .tab.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .tab:hover:not(.active){color:var(--text);border-color:var(--accent)}
+  .btn.primary:hover{color:var(--on-accent);filter:brightness(1.12)}
+  /* filter chips */
+  .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:820px;margin:8px 0 4px}
+  .chip{font-size:12px;background:transparent;border:1px solid var(--border);color:var(--muted);
+        padding:4px 12px;border-radius:999px;cursor:pointer;transition:.15s}
+  .chip.active{background:var(--accent2);border-color:var(--accent2);color:var(--on-accent)}
+  .count{color:var(--muted);font-size:13px;margin:10px 0}
+  /* flashcard */
+  .card-stage{width:100%;max-width:720px;perspective:1400px;margin-top:8px}
+  .card{position:relative;width:100%;min-height:340px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+  .card.flipped{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+        background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--border);border-radius:20px;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 30px;text-align:center;
+        box-shadow:0 12px 40px var(--shadow)}
+  .face.back{transform:rotateY(180deg);background:linear-gradient(145deg,var(--back1),var(--back2))}
+  .tag{position:absolute;top:16px;left:20px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+       color:var(--accent);background:rgba(56,189,248,.12);padding:4px 10px;border-radius:999px;font-weight:700}
+  .hint{position:absolute;bottom:14px;font-size:12px;color:var(--muted)}
+  .term{font-size:clamp(22px,4.5vw,32px);font-weight:800;line-height:1.25}
+  .def{font-size:clamp(16px,2.6vw,20px);line-height:1.55;color:var(--def)}
+  /* controls */
+  .controls{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;justify-content:center;align-items:center}
+  .btn{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:10px 20px;border-radius:12px;
+       cursor:pointer;font-size:14px;font-weight:600;transition:.15s}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .btn.know{background:rgba(52,211,153,.15);border-color:var(--good);color:var(--good)}
+  .btn.learn{background:rgba(248,113,113,.12);border-color:var(--bad);color:var(--bad)}
+  .progress{width:100%;max-width:720px;height:8px;background:var(--panel);border-radius:99px;margin-top:20px;overflow:hidden}
+  .progress>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width .3s}
+  .stats{display:flex;gap:18px;margin-top:12px;font-size:13px;color:var(--muted);flex-wrap:wrap;justify-content:center}
+  .stats b{color:var(--text)}
+  .stats .g{color:var(--good)} .stats .r{color:var(--bad)}
+  /* quiz */
+  .quiz{width:100%;max-width:720px;display:none}
+  .q-card{background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--border);border-radius:20px;padding:30px;box-shadow:0 12px 40px var(--shadow)}
+  .q-label{font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:10px}
+  .q-text{font-size:clamp(18px,3vw,22px);font-weight:700;line-height:1.4;margin-bottom:20px}
+  .opt{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--border);color:var(--text);
+       padding:14px 16px;border-radius:12px;margin-bottom:10px;cursor:pointer;font-size:15px;line-height:1.45;transition:.15s}
+  .opt:hover{border-color:var(--accent)}
+  .opt.correct{border-color:var(--good);background:rgba(52,211,153,.12);color:var(--good)}
+  .opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.12);color:var(--bad)}
+  .opt:disabled{cursor:default}
+  .q-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+  .score{font-size:14px;color:var(--muted)}
+  .score b{color:var(--accent)}
+  /* results */
+  .done{display:none;text-align:center;padding:40px 20px}
+  .done h2{font-size:28px;margin-bottom:10px}
+  .done p{color:var(--muted);margin-bottom:20px}
+  kbd{background:var(--border);color:var(--text);border-radius:6px;padding:2px 7px;font-size:12px;font-family:inherit}
+  .kbd-help{margin-top:16px;font-size:12px;color:var(--muted)}
+  .theme-toggle{position:fixed;top:16px;right:16px;z-index:10;background:var(--panel);border:1px solid var(--border);
+       color:var(--text);width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:18px;line-height:1;
+       box-shadow:0 4px 14px var(--shadow);transition:.2s}
+  .theme-toggle:hover{border-color:var(--accent);transform:scale(1.08)}
+  footer{margin-top:34px;color:var(--footer);font-size:12px;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Toggle dark / light mode">☀️</button>
+
+<header>
+  <h1>📊 Epidemiology — Week 5 <span>Flashcards</span></h1>
+  <div class="sub">“Outbreak Data Interpretation” · Epi curves, line lists, maps &amp; molecular typing · ~25 key terms &amp; concepts</div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" id="tabCards" onclick="setMode('cards')">🃏 Flashcards</button>
+  <button class="tab" id="tabQuiz" onclick="setMode('quiz')">✅ Quiz Me</button>
+</div>
+
+<div class="chips" id="chips"></div>
+<div class="count" id="count"></div>
+
+<!-- FLASHCARD MODE -->
+<div id="cardsMode">
+  <div class="card-stage">
+    <div class="card" id="card" onclick="flip()">
+      <div class="face front">
+        <div class="tag" id="tagF"></div>
+        <div class="term" id="term"></div>
+        <div class="hint">click or press <kbd>space</kbd> to flip</div>
+      </div>
+      <div class="face back">
+        <div class="tag" id="tagB"></div>
+        <div class="def" id="def"></div>
+        <div class="hint">click to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress"><div id="bar"></div></div>
+  <div class="stats">
+    <span>Card <b id="pos">1</b> of <b id="total">0</b></span>
+    <span class="g">✔ Know: <b id="knowCount">0</b></span>
+    <span class="r">✖ Still learning: <b id="learnCount">0</b></span>
+  </div>
+
+  <div class="controls">
+    <button class="btn" onclick="prev()">← Prev</button>
+    <button class="btn know" onclick="mark(true)">✔ Know</button>
+    <button class="btn learn" onclick="mark(false)">✖ Still learning</button>
+    <button class="btn" onclick="next()">Next →</button>
+    <button class="btn" onclick="shuffle()">🔀 Shuffle</button>
+    <button class="btn" onclick="resetDeck()">↺ Reset</button>
+  </div>
+  <div class="kbd-help">Keyboard: <kbd>←</kbd> prev · <kbd>→</kbd> next · <kbd>space</kbd> flip · <kbd>1</kbd> know · <kbd>2</kbd> still learning</div>
+</div>
+
+<!-- QUIZ MODE -->
+<div class="quiz" id="quizMode">
+  <div class="q-card" id="qCard">
+    <div class="q-label" id="qLabel"></div>
+    <div class="q-text" id="qText"></div>
+    <div id="opts"></div>
+    <div class="q-foot">
+      <div class="score">Score: <b id="qScore">0</b>/<span id="qDone">0</span></div>
+      <button class="btn primary" id="qNext" onclick="nextQuestion()" disabled>Next →</button>
+    </div>
+  </div>
+  <div class="done" id="quizDone">
+    <h2>🎉 Quiz complete!</h2>
+    <p id="finalScore"></p>
+    <button class="btn primary" onclick="startQuiz()">Restart quiz</button>
+  </div>
+</div>
+
+<footer>
+  Single-file study deck — no internet or attachments needed. Share it by email, it just works.<br>
+  Sources: CDC, Principles of Epidemiology in Public Health Practice, 3rd ed. — Lesson 6; CDC PulseNet &amp; Advanced Molecular Detection (WGS/SNP outbreak detection) resources.
+</footer>
+
+<script>
+const CARDS = [
+{s:"Epi Curves",t:"Epidemic curve (epi curve)",d:"A histogram (bar graph) of the NUMBER of cases by DATE or TIME (hour, day, week\u2026) of symptom ONSET \u2014 x-axis = time of onset, y-axis = number of cases, bar width = the time interval. Also called an epidemiological curve; the basic visual tool of outbreak investigation, showing the magnitude and time trend of an epidemic."},
+{s:"Epi Curves",t:"What an epi curve tells you",d:"(1) Distinguishes epidemic from endemic disease and shows the outbreak\u2019s magnitude at a glance; (2) its SHAPE gives clues to the pattern of spread (point source vs. intermittent vs. propagated); (3) shows where you are in the epidemic\u2019s course (upswing, peak, down slope) so you can predict whether more cases are coming; (4) evaluates the response (how long to detection; are interventions working?); (5) flags OUTLIERS worth investigating; (6) with a known incubation period, pinpoints the probable period of exposure."},
+{s:"Epi Curves",t:"Drawing an epidemic curve",d:"You need the time of onset for each case \u2014 date is usually enough, but HOUR of onset matters for short-incubation, short-duration outbreaks. Choose an x-axis interval appropriate to the incubation period and outbreak duration (e.g., 12-hour intervals for a point-source food outbreak); if the disease/incubation is unknown, try several intervals to find the one that best displays the data. Stacked squares (one per case) are an acceptable display."},
+{s:"Epi Curves",t:"Estimating the exposure period from the curve",d:"For a point-source epidemic of a known disease: (1) look up the average and minimum incubation periods; (2) count back ONE AVERAGE incubation period from the peak/median onset; (3) count back the MINIMUM incubation period from the first case. Widen the resulting window by ~20\u201350% and ask about exposures then. Conversely, if exposure time is known, subtract it from onset times to estimate the incubation period and narrow the list of possible agents. Example: hepatitis A (avg ~1 month) peaking the week of Nov 4 \u2192 exposure in early October."},
+{s:"Epi Curves",t:"Outliers on the epi curve",d:"Cases standing apart from the main pattern: an EARLY case may be an unrelated background case, the source/index case, or a person exposed earlier than most (the cook who tasted the batter); a LATE case may be unrelated, a long-incubation case, a secondary (person-to-person) case, or a late exposure (leftovers); some are simply miscoded data. Examine every outlier \u2014 a true one may have an easily identifiable exposure pointing to the source."},
+{s:"Outbreak Patterns",t:"Point-source outbreak",d:"All persons are exposed to the SAME source over a relatively BRIEF period (one event: a meal, a picnic). All cases occur within ONE incubation period of the exposure. The epi curve is log-normal: a steep upslope and a more gradual down slope with a single peak. Any sudden rise in cases suggests sudden common exposure one incubation period earlier."},
+{s:"Outbreak Patterns",t:"Continuous common-source outbreak",d:"Exposure to the common source CONTINUES over an extended period (e.g., a contaminated water supply or an ongoing food service). Because susceptible persons are exposed over time, the epi curve shows a PLATEAU instead of a sharp single peak, with cases spread across multiple incubation periods; the curve rises gradually and falls as exposure stops or susceptibles are depleted."},
+{s:"Outbreak Patterns",t:"Intermittent common-source outbreak",d:"Exposure to the common source is SPORADIC over time (intermittently contaminated product, recurring exposures, or intermittent shedding). The epi curve is irregular and jagged, with successive waves/peaks whose number and spacing reflect the intermittence and duration of exposure and the number of persons exposed \u2014 sometimes mistaken for propagated spread."},
+{s:"Outbreak Patterns",t:"Propagated (progressive-source) outbreak",d:"Spread from PERSON to PERSON, with increasing numbers of cases in each generation. In theory the curve shows a series of progressively TALLER peaks one incubation period APART, each peak representing a generation of cases; the outbreak lasts longer (broader) than a point-source epidemic. In reality few outbreaks show the textbook pattern, but the implication for control is different: you must interrupt transmission (isolation, prophylaxis), not just remove a source."},
+{s:"Outbreak Patterns",t:"Comparing the four epidemic patterns",d:"POINT SOURCE: brief single exposure \u2192 all cases within one incubation period; log-normal single peak. CONTINUOUS COMMON SOURCE: prolonged exposure \u2192 plateau-shaped curve. INTERMITTENT COMMON SOURCE: sporadic exposure \u2192 jagged, irregular peaks. PROPAGATED: person-to-person \u2192 successive taller peaks ~1 incubation period apart, longest duration. Reading the shape is the first step of interpreting any epi curve."},
+{s:"Outbreak Patterns",t:"Mixed outbreak",d:"A common-source exposure followed by person-to-person spread: the curve shows an initial point-source peak (primary cases) followed by later, smaller propagated waves (secondary cases, e.g., household transmission after a foodborne hepatitis A or norovirus outbreak). Recognizing mixed patterns prevents misattributing secondary cases to the original source."},
+{s:"Descriptive Tools",t:"Line listing",d:"A table summarizing every case of an outbreak: each ROW is one case and each COLUMN is a variable \u2014 ID/name, demographics (age, sex), clinical info (signs, onset date, outcome), exposures/risk factors, and case classification. New cases are added as they are found, so the line listing is a living document scanned and updated throughout the investigation. It is the backbone of descriptive analysis and of computing attack rates."},
+{s:"Descriptive Tools",t:"Uses of a line listing",d:"Identify and classify cases against the case definition; characterize cases by person, place, and time; spot patterns and clusters; check for duplicates and missing data; feed the epidemic curve and spot map; and support analytic comparisons (attack rates by exposure). Even in the computer era, many epidemiologists keep a handwritten line listing of key items and use computers for cross-tabulations."},
+{s:"Descriptive Tools",t:"Cluster (spot) maps",d:"Maps plotting cases geographically \u2014 by residence, workplace, or site of presumed exposure \u2014 to visualize where cases live, work, or were exposed. Clusters or patterns (along a road, one wing of a building, near a water source) provide etiologic clues about the source and mode of spread; John Snow\u2019s 1854 cholera map is the classic example."},
+{s:"Descriptive Tools",t:"Reading geographic patterns",d:"Clustering in one wing of a nursing home is consistent with a focal source or person-to-person spread; scattering through the facility suggests a widely disseminated vehicle or common source unrelated to room assignment (dining hall, water supply). Mapping by site of presumed exposure (desk location, operating room, work station) is often more informative than residence. Because spot maps ignore population size, use AREA RATE maps (cases per population) to compare incidence between areas with different densities."},
+{s:"Descriptive Tools",t:"Subdivided tables",d:"Tables that subdivide cases (and the population at risk) by person, place, time, or exposure characteristics \u2014 e.g., attack rates by age group, by room, by meal item, or by yes/no exposure to a suspected food (a 2\u00d72 table). Comparing attack rates across subgroups isolates the group with elevated risk and points to the vehicle or population at risk; the same logic underlies analytic cohort and case-control analyses."},
+{s:"Descriptive Tools",t:"Attack rate",d:"The proportion of a defined population at risk that develops disease during a specified (usually short) period: attack rate = (number of new cases \u00f7 number of persons at risk) \u00d7 100. In outbreak investigations it is calculated within subgroups (e.g., guests who ate potato salad vs. those who did not) to measure risk and compute relative risks \u2014 the basic \u201ccohort-style\u201d measure of an outbreak."},
+{s:"Molecular Typing",t:"PFGE (pulsed-field gel electrophoresis)",d:"Pulsed-field gel electrophoresis: bacterial DNA is cut with restriction enzymes (e.g., XbaI) and the resulting large fragments are separated by an electric field that repeatedly changes direction (\u201cpulses\u201d), producing a band pattern that acts as a DNA FINGERPRINT for the strain. Strains from the same source (or clonal outbreak strains) yield indistinguishable patterns. For decades PFGE was the standardized subtyping method of PulseNet."},
+{s:"Molecular Typing",t:"Reading a PFGE gel",d:"Each lane holds one isolate\u2019s band pattern; patterns are compared lane-to-lane (and against food/environmental isolates). Identical or nearly identical patterns (within a small band difference) suggest the isolates are epidemiologically linked \u2014 part of the same outbreak \u2014 prompting a focused investigation. Limitations: labor-intensive, gel-to-gel variability, and harder to share than digital sequence data."},
+{s:"Molecular Typing",t:"SNP mapping & whole genome sequencing (WGS)",d:"Whole genome sequencing determines the complete DNA sequence of an organism; SNP (single nucleotide polymorphism) mapping compares single-base differences between strains to determine how closely related isolates are, building high-resolution phylogenetic trees. Clusters by WGS phylogeny are now the standard for foodborne outbreak detection: isolates with near-identical SNP profiles from sick people in different places are flagged as one outbreak, and clinical isolates can be matched to food/product isolates to confirm the source."},
+{s:"Molecular Typing",t:"WGS vs. PFGE",d:"WGS provides sequence-level resolution (far greater discrimination than PFGE band patterns), portable digital data that can be uploaded and compared in real time worldwide, and additional insight (antibiotic-resistance and virulence genes, outbreak evolution). PFGE required running gels in each lab and comparing bands by eye. PulseNet has therefore transitioned from PFGE to WGS as its standard subtyping method."},
+{s:"PulseNet",t:"PulseNet \u2014 the concept",d:"PulseNet is the national (and international) molecular subtyping network of public health and food-regulatory laboratories coordinated by CDC (with APHL). It applies STANDARDIZED DNA-fingerprinting methods (historically PFGE, now whole genome sequencing) to foodborne pathogens (Salmonella, E. coli O157, Listeria, Shigella, Campylobacter\u2026) and uploads patterns/sequences with demographic data to national databases in real time."},
+{s:"PulseNet",t:"How PulseNet detects outbreaks",d:"When people who get sick at about the same time, in different places, carry bacteria with the SAME DNA fingerprint (identical PFGE pattern or matching WGS/SNP profile), the network flags them as a CLUSTER \u2014 a possible outbreak that individual labs would otherwise see as sporadic cases. Epidemiologists are then notified to investigate, define the outbreak, and match patient isolates to food or environmental isolates, enabling targeted recalls and control."},
+{s:"PulseNet",t:"PulseNet International & quality assurance",d:"PulseNet International extends standardized subtyping and real-time data sharing across countries so outbreaks crossing borders can be tracked. CDC and APHL maintain the network\u2019s standard operating procedures, certification, and proficiency testing so that all laboratories generate comparable, high-quality data \u2014 the foundation of valid cluster detection."},
+{s:"PulseNet",t:"Genomic epidemiology in action",d:"Example flow: state labs sequence Salmonella isolates from several patients in different states; WGS shows near-identical SNP profiles; PulseNet flags the cluster; investigators conduct a retrospective cohort/case-control study and inspect the food supply; a food isolate\u2019s genome matches the clinical isolates (e.g., Salmonella in eggs), confirming attribution and leading to a nationwide recall \u2014 the epi curve, the analytic study, and the genomes together."}
+];
+
+// ---------- state ----------
+let deck=[], idx=0, flipped=false, order=[];
+let marks={}; // globalIndex -> true(know) | false(learning)
+let mode='cards', filter='All';
+
+const sections=['All',...new Set(CARDS.map(c=>c.s))];
+const chipsEl=document.getElementById('chips');
+sections.forEach(s=>{
+  const b=document.createElement('button');
+  b.className='chip'+(s==='All'?' active':''); b.textContent=s;
+  b.onclick=()=>{filter=s;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.textContent===s));buildDeck();if(mode==='quiz')startQuiz();};
+  chipsEl.appendChild(b);
+});
+
+function buildDeck(){
+  order=CARDS.map((c,i)=>i).filter(i=>filter==='All'||CARDS[i].s===filter);
+  idx=0; flipped=false; render();
+}
+function render(){
+  const c=CARDS[order[idx]];
+  document.getElementById('term').textContent=c.t;
+  document.getElementById('def').textContent=c.d;
+  document.getElementById('tagF').textContent=c.s;
+  document.getElementById('tagB').textContent=c.s;
+  document.getElementById('card').classList.toggle('flipped',flipped);
+  document.getElementById('pos').textContent=idx+1;
+  document.getElementById('total').textContent=order.length;
+  document.getElementById('bar').style.width=((idx+1)/order.length*100)+'%';
+  document.getElementById('count').textContent=filter==='All'?'All topics · '+order.length+' cards':filter+' · '+order.length+' cards';
+  let k=0,l=0;Object.values(marks).forEach(v=>v?k++:l++);
+  document.getElementById('knowCount').textContent=k;
+  document.getElementById('learnCount').textContent=l;
+}
+function flip(){flipped=!flipped;render();}
+function next(){idx=(idx+1)%order.length;flipped=false;render();}
+function prev(){idx=(idx-1+order.length)%order.length;flipped=false;render();}
+function shuffle(){for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}idx=0;flipped=false;render();}
+function mark(knew){marks[order[idx]]=knew;next();}
+function resetDeck(){marks={};buildDeck();}
+
+// ---------- quiz ----------
+let qOrder=[],qIdx=0,qScore=0,qAnswered=false;
+function sample(a,n){const c=[...a];for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];}return c.slice(0,n);}
+function startQuiz(){
+  qOrder=sample(CARDS.map((c,i)=>i).filter(i=>filter==='All'||CARDS[i].s===filter),10);
+  qIdx=0;qScore=0;
+  document.getElementById('quizDone').style.display='none';
+  document.getElementById('qCard').style.display='block';
+  document.getElementById('qScore').textContent=0;
+  document.getElementById('qDone').textContent=0;
+  renderQ();
+}
+function renderQ(){
+  qAnswered=false;
+  const ci=qOrder[qIdx], c=CARDS[ci];
+  const askTerm=Math.random()<0.5;
+  document.getElementById('qLabel').textContent=`Question ${qIdx+1} of ${qOrder.length} · ${c.s} · ${askTerm?'pick the term':'pick the definition'}`;
+  document.getElementById('qText').textContent=askTerm?c.d:c.t;
+  const pool=CARDS.map((x,i)=>i).filter(i=>i!==ci);
+  const distract=sample(pool,3);
+  const choices=sample([ci,...distract],4);
+  const opts=document.getElementById('opts');opts.innerHTML='';
+  choices.forEach(i=>{
+    const b=document.createElement('button');b.className='opt';
+    b.textContent=askTerm?CARDS[i].t:CARDS[i].d;
+    b.onclick=()=>{
+      if(qAnswered)return;qAnswered=true;
+      const ok=i===ci;
+      if(ok){qScore++;document.getElementById('qScore').textContent=qScore;}
+      document.getElementById('qDone').textContent=qIdx+1;
+      [...opts.children].forEach((el,j)=>{
+        el.disabled=true;
+        const gi=choices[j];
+        if(gi===ci)el.classList.add('correct');
+        else if(el===b)el.classList.add('wrong');
+      });
+      document.getElementById('qNext').disabled=false;
+      document.getElementById('qNext').textContent=qIdx===qOrder.length-1?'See results →':'Next →';
+    };
+    opts.appendChild(b);
+  });
+  document.getElementById('qNext').disabled=true;
+}
+function nextQuestion(){
+  if(qIdx<qOrder.length-1){qIdx++;renderQ();}
+  else{
+    document.getElementById('qCard').style.display='none';
+    const d=document.getElementById('quizDone');d.style.display='block';
+    const pct=Math.round(qScore/qOrder.length*100);
+    document.getElementById('finalScore').textContent=`You scored ${qScore} / ${qOrder.length} (${pct}%) — `+(pct>=90?'outstanding! 🌟':pct>=70?'solid work! 💪':pct>=50?'keep reviewing the deck 📖':'hit the flashcards again 📚');
+  }
+}
+
+// ---------- mode ----------
+function setMode(m){
+  mode=m;
+  document.getElementById('tabCards').classList.toggle('active',m==='cards');
+  document.getElementById('tabQuiz').classList.toggle('active',m==='quiz');
+  document.getElementById('cardsMode').style.display=m==='cards'?'block':'none';
+  document.getElementById('quizMode').style.display=m==='quiz'?'block':'none';
+  if(m==='quiz')startQuiz();
+}
+
+// ---------- keyboard ----------
+document.addEventListener('keydown',e=>{
+  if(mode!=='cards')return;
+  if(e.key===' '){e.preventDefault();flip();}
+  else if(e.key==='ArrowRight')next();
+  else if(e.key==='ArrowLeft')prev();
+  else if(e.key==='1')mark(true);
+  else if(e.key==='2')mark(false);
+});
+
+// ---------- theme ----------
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  document.getElementById('themeBtn').textContent=(t==='light')?'🌙':'☀️';
+  try{localStorage.setItem('mb-theme',t);}catch(e){}
+}
+function toggleTheme(){
+  applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light');
+}
+(function(){
+  let t='dark';
+  try{
+    const saved=localStorage.getItem('mb-theme');
+    if(saved)t=saved;
+    else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)t='light';
+  }catch(e){}
+  applyTheme(t);
+})();
+
+buildDeck();
+</script>
+</body>
+</html>
